@@ -40,7 +40,7 @@ Features
 
     Cascading Deletions: If a user or doctor account is deleted by the Super Admin, all associated appointment logs are automatically wiped to prevent database corruption.
 
-🛠️ Tech Stack
+Tech Stack
 
     Backend: Python 3, Flask
 
