@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Patient - MediBook</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --bg-soft: #f8fafc;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-soft);
+            color: #334155;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+
+
+        /* --- 1. Background Animation --- */
+        .bg-blob {
+            position: absolute;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: move 20s infinite alternate;
+        }
+        .blob-1 { background: #bfdbfe; top: -100px; left: -100px; }
+        .blob-2 { background: #d1fae5; bottom: -100px; right: -100px; animation-delay: -5s; }
+
+        @keyframes move {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        /* --- 2. Navbar --- */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            padding: 15px 0;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        /* --- 3. Card Container --- */
+        .main-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 4. Inputs & Selects --- */
+        .doctor-select {
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            outline: none;
+            min-width: 250px;
+        }
+        .doctor-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        /* --- 5. CALENDAR CUSTOMIZATION --- */
+        .fc-toolbar-title { font-weight: 700 !important; color: #1e293b; font-size: 1.5rem !important; }
+        .fc-button {
+            background-color: white !important; border: 1px solid #e2e8f0 !important;
+            color: #64748b !important; font-weight: 600 !important; border-radius: 50px !important;
+            padding: 8px 20px !important; box-shadow: 0 2px 5px rgba(0,0,0,0.02) !important;
+            text-transform: capitalize;
+        }
+        .fc-button:hover, .fc-button-active {
+            background-color: var(--primary) !important; color: white !important; border-color: var(--primary) !important;
+        }
+
+        .custom-date-box {
+            background: white; border-radius: 16px; padding: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: inline-block; min-width: 80px; border: 1px solid #f1f5f9;
+        }
+        .fc-day-today .custom-date-box { background: var(--primary); color: white; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); }
+        .fc-day-today .custom-date-box .date-day { color: rgba(255,255,255,0.8); }
+        .fc-day-today .custom-date-box .date-number { color: white; }
+        .date-day { display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 600; margin-bottom: 2px; }
+        .date-number { font-size: 1.4rem; font-weight: 700; color: #1e293b; }
+
+        .fc-event { border-radius: 8px; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .fc-event:hover { transform: scale(1.02); }
+
+        /* Status Pills */
+        .status-pill { padding: 6px 16px; border-radius: 30px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .status-yours { background: rgba(37, 99, 235, 0.1); color: var(--primary); border: 1px solid rgba(37, 99, 235, 0.2); }
+        .status-busy { background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 10px, #e2e8f0 10px, #e2e8f0 20px); color: #94a3b8; border: 1px solid #e2e8f0; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-blue { background: var(--primary); }
+        .dot-gray { background: #cbd5e1; }
+        /* Hada kaylwwen l-khalfiyya dyal l-ayam li dazt f Vue Mois & Semaine */
+        .fc .fc-day-past {
+            background-color: #e9ecef !important; /* Gris fate7 */
+            }
+
+/* Hada spécifiquement l les colonnes dyal TimeGrid (Semaine) */
+        .fc-timegrid-col.fc-day-past {
+            background-color: #f4f4f4 !important;
+            }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <nav class="navbar-custom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle p-2 me-2 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div>
+                    <h5 class="m-0 fw-bold text-dark" style="letter-spacing: -0.5px;">MediBook</h5>
+                    <span class="small text-muted">Espace Patient</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-none d-md-block text-end me-2">
+                    <div class="fw-bold text-dark small">{{ username }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Patient connecté</div>
+                </div>
+                <a href="/logout" class="btn btn-light rounded-circle shadow-sm border" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-box-arrow-right text-danger"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-card">
+
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 pb-3 border-bottom border-light gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark m-0">Prendre Rendez-vous</h4>
+                    <p class="text-muted small m-0">Sélectionnez un médecin pour voir ses disponibilités</p>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <select id="doctorSelect" class="doctor-select form-select shadow-sm">
+                        {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">Dr. {{ doctor.username }}</option>
+                        {% else %}
+                            <option disabled>Aucun médecin disponible</option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="d-flex gap-2">
+                        <span class="status-pill status-yours"><span class="dot dot-blue"></span> Moi</span>
+                        <span class="status-pill status-busy"><span class="dot dot-gray"></span> Occupé</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id='calendar'></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var doctorSelect = document.getElementById('doctorSelect');
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                locale: 'fr',
+                slotMinTime: '08:00:00',
+                slotMaxTime: '19:00:00',
+                allDaySlot: false,
+                slotDuration: '01:00:00',
+                height: 'auto',
+                headerToolbar: { left: 'prev,next today', center: 'title', right: 'timeGridWeek,dayGridMonth' },
+                buttonText: { today: "Auj", month: 'Mois', week: 'Semaine', day: 'Jour' },
+
+                // LOGIC: Récupérer les événements dynamiquement selon le médecin choisi
+                events: {
+                    url: '/get_events',
+                    extraParams: function() {
+                        return { doctor_id: doctorSelect.value };
+                    }
+                },
+
+                // 1. DESIGN DES JOURS
+                dayHeaderContent: function(arg) {
+                    let date = arg.date;
+                    let dayName = date.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+                    let dayNumber = date.getDate();
+                    return { html: `<div class="custom-date-box"><span class="date-day">${dayName}</span><span class="date-number">${dayNumber}</span></div>` };
+                },
+
+                // 2. DESIGN DES EVENTS
+                eventDidMount: function(info) {
+                    info.el.style.fontSize = '0.85rem';
+                    info.el.style.fontWeight = '500';
+
+                    if (info.event.title === 'Occupé') {
+                        info.el.style.background = 'repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #e2e8f0 10px, #e2e8f0 20px)';
+                        info.el.style.color = '#94a3b8';
+                        info.el.style.border = '1px solid #e2e8f0';
+                        info.el.style.pointerEvents = 'none'; // Pas de clic sur les autres
+                        let icon = document.createElement('i');
+                        icon.className = 'bi bi-lock-fill me-1 small';
+                        info.el.querySelector('.fc-event-title').prepend(icon);
+                    } else if (info.event.title === 'Mon RDV') {
+                        info.el.style.background = 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)';
+                        info.el.style.color = 'white';
+                        info.el.style.border = 'none';
+                        info.el.style.boxShadow = '0 5px 15px rgba(37, 99, 235, 0.4)';
+                        let icon = document.createElement('i');
+                        icon.className = 'bi bi-check-circle-fill me-1';
+                        info.el.querySelector('.fc-event-title').prepend(icon);
+                    }
+                },
+
+                // 3. AJOUT DE RDV
+                dateClick: function(info) {
+                    var now = new Date();
+                    if (info.start < now) {
+                        swal.fire({
+                            icon: 'warning',
+                            title: 'imopssible',
+                            text: 'Vous ne pouvez pas réserver un créneau passé.',
+                            confirmButtonColor:'#6f42c1'
+                        });
+                        calendar.unselect();
+                        return;
+                    }
+                    if (!doctorSelect.value) {
+                        Swal.fire('Erreur', 'Veuillez sélectionner un médecin.', 'warning');
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Réserver ce créneau ?',
+                        html: `
+                            <div class="text-muted mb-2">Avec <b>Dr. ${doctorSelect.options[doctorSelect.selectedIndex].text.replace('Dr. ', '')}</b></div>
+                            <div class="fw-bold text-primary fs-5">${new Date(info.dateStr).toLocaleString('fr-FR', {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})}</div>
+
+                            <div class="text-start">
+                                <label class="small text-muted mb-1">Motif (Optionnel) :</label>
+                                <textarea id="swal-motif" class="form-control" rows="3" placeholder="Ex: Fièvre, Toux, Consultation routine..."></textarea>
+                            </div>
+                        `,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Confirmer',
+                        confirmButtonColor: '#2563eb',
+                        cancelButtonText: 'Annuler',
+                        customClass: { popup: 'rounded-4' },
+                        preConfirm: () => {
+                            return document.getElementById('swal-motif').value;
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            var motif = result.value;
+                            // Envoi au backend (Date + ID Medecin)
+                            $.post("/add_event", {
+                                start: info.dateStr,
+                                doctor_id: doctorSelect.value,
+                                description: motif
+                            }, function(data) {
+                                if (data.status === 'success') {
+                                    calendar.refetchEvents();
+                                    const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+                                    Toast.fire({ icon: 'success', title: 'Rendez-vous confirmé !' });
+                                } else {
+                                    Swal.fire('Oups', data.message, 'error');
+                                }
+                            });
+                        }
+                    });
+                },
+
+                // 4. SUPPRESSION DE MON RDV
+                // 4. DETAIL & SUPPRESSION
+eventClick: function(info) {
+    // Ila kan hada RDV dyalek ('Mon RDV')
+    if (info.event.title === 'Mon RDV') {
+
+        // --- HNA FIN KANJBED L-MOTIF ---
+        // FullCalendar kaykhbi ay 7aja Zayda f "extendedProps"
+        var motif = info.event.extendedProps.description || "Aucun motif mentionné.";
+
+        Swal.fire({
+            title: 'Détails de mon RDV',
+            html: `
+                <div style="text-align: left; background: #f8fafc; padding: 15px; border-radius: 10px;">
+                    <p class="mb-2"><strong>🕒 Date :</strong> <br> ${info.event.start.toLocaleString('fr-FR')}</p>
+                    <hr>
+                    <p class="mb-0"><strong>📝 Motif (Maladie) :</strong> <br>
+                    <span class="text-primary">${motif}</span></p>
+                </div>
+            `,
+            icon: 'info',
+            showCancelButton: true,     // Hada ghadi nre-ddoh bouton Supprimer
+            confirmButtonText: 'Fermer',
+            cancelButtonText: '🗑️ Annuler ce RDV',
+            cancelButtonColor: '#ef4444', // 7mer
+            confirmButtonColor: '#3085d6', // Zre9
+            reverseButtons: true
+        }).then((result) => {
+            // Ila clica 3la bouton l-7mer (Cancel Button = Supprimer)
+            if (result.dismiss === Swal.DismissReason.cancel) {
+
+                // Confirmation 2 (Bach maymss7ch b l-ghalat)
+                Swal.fire({
+                    title: 'Voulez-vous vraiment annuler ?',
+                    text: "Vous perdrez ce créneau.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Oui, supprimer',
+                    cancelButtonText: 'Non'
+                }).then((deleteResult) => {
+                    if (deleteResult.isConfirmed) {
+                        $.post("/delete_event", { id: info.event.id }, function() {
+                            info.event.remove();
+                            Swal.fire('Supprimé!', 'Votre rendez-vous a été annulé.', 'success');
+                        });
+                    }
+                });
+            }
+        });
+    }
+}
+            });
+
+            // REFRESH CALENDRIER QUAND ON CHANGE DE MEDECIN
+            doctorSelect.addEventListener('change', function() {
+                calendar.refetchEvents();
+            });
+
+            calendar.render();
+        });
+    </script>
+</body>
+</html>

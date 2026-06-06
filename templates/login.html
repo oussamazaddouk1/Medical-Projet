@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --transition-speed: 0.4s;
+        }
+
+        /* --- 1. THEMES DYNAMIQUES --- */
+
+        /* Theme Admin: Luxe & Sombre */
+        .mode-admin {
+            --bg-color: #121212;
+            --panel-color: #1E1E1E;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent-color: #D4AF37; /* Or */
+            --gradient-side: linear-gradient(135deg, #000000 0%, #434343 100%);
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+        }
+
+        /* Theme Patient: Clean & Medical */
+        .mode-patient {
+            --bg-color: #ffffff;
+            --panel-color: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent-color: #0ea5e9; /* Bleu Ciel */
+            --gradient-side: linear-gradient(135deg, #e0f2fe 0%, #0ea5e9 100%);
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color var(--transition-speed);
+        }
+
+        /* --- 2. LAYOUT SPLIT --- */
+        .split-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Partie Gauche (Visuelle) */
+        .left-panel {
+            flex: 1;
+            background: var(--gradient-side);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: background var(--transition-speed);
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: movePattern 60s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes movePattern { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Partie Droite (Formulaire) */
+        .right-panel {
+            flex: 0.8;
+            max-width: 600px;
+            background-color: var(--panel-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 50px;
+            position: relative;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+            transition: background-color var(--transition-speed);
+        }
+
+        /* --- 3. ELEMENTS --- */
+        .logo-area i {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.2));
+        }
+
+        h2 { font-weight: 700; letter-spacing: -1px; }
+
+        /* Inputs Custom */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border-radius: 12px;
+            border: 2px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(var(--accent-color), 0.1); /* Note: needs rgb var for perfect shadow, simplified here */
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: 0.3s;
+        }
+
+        .custom-input:focus + .input-icon { color: var(--accent-color); }
+
+        /* Bouton */
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-color);
+            color: white; /* Toujours blanc pour contraste */
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+            box-shadow: 0 15px 25px -5px rgba(0,0,0,0.3);
+        }
+
+        /* Toggle Link */
+        .toggle-text {
+            color: var(--accent-color);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Back Link */
+        .back-link {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: var(--accent-color); }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .split-container { flex-direction: column; }
+            .left-panel { flex: 0.3; padding: 20px; }
+            .left-panel::before { display: none; } /* Better perf on mobile */
+            .right-panel { flex: 1; padding: 30px; border-radius: 30px 30px 0 0; margin-top: -30px; }
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: 0; } }
+
+    </style>
+</head>
+
+<body class="{% if role_type == 'super_admin' %}mode-admin{% else %}mode-patient{% endif %}">
+
+    <div class="split-container">
+
+        <div class="left-panel">
+            <div class="text-center position-relative" style="z-index: 2;">
+                <div class="logo-area">
+                    {% if role_type == 'super_admin' %}
+                        <i class="bi bi-shield-check"></i>
+                    {% else %}
+                        <i class="bi bi-heart-pulse"></i>
+                    {% endif %}
+                </div>
+                <h1 class="text-white fw-bold display-5">MedFlow</h1>
+                <p class="text-white text-opacity-75 fs-5">
+                    {% if role_type == 'super_admin' %}
+                        Administration Centrale
+                    {% else %}
+                        Votre santé, notre priorité
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="right-panel">
+
+            <a href="/" class="back-link">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+
+            <div class="w-100" style="max-width: 400px; margin: 0 auto;">
+
+                <h2 class="mb-1" id="pageTitle">Bon retour</h2>
+                <p class="mb-4" style="color: var(--text-muted);" id="pageSubtitle">Entrez vos identifiants pour continuer.</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category=='error' else 'success' }} py-2 border-0 rounded-3 shadow-sm mb-4">
+                                <small>{{ message }}</small>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/login?role={{ role_type }}">
+
+                    <div id="emailDiv" class="input-wrapper fade-in" style="display: none;">
+                        <input type="email" name="email" id="emailInput" class="custom-input" placeholder="Email">
+                        <i class="bi bi-envelope input-icon"></i>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input type="text" name="username" class="custom-input" placeholder="Nom d'utilisateur" required>
+                        <i class="bi bi-person input-icon"></i>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input type="password" name="password" class="custom-input" placeholder="Mot de passe" required>
+                        <i class="bi bi-lock input-icon"></i>
+                    </div>
+
+                    <button type="submit" name="action" value="Login" id="btnLogin" class="btn-action">
+                        Se connecter
+                    </button>
+
+                    <button type="submit" name="action" value="Signup" id="btnSignup" class="btn-action" style="display: none; background: #10b981;">
+                        S'inscrire
+                    </button>
+
+                    {% if role_type != 'super_admin' %}
+                        <div class="text-center mt-4">
+                            <span style="color: var(--text-muted);">Pas encore de compte ?</span>
+                            <br>
+                            <span class="toggle-text" onclick="toggleForm()">Créer un compte maintenant</span>
+                        </div>
+                    {% endif %}
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let isSignup = false;
+
+        function toggleForm() {
+            isSignup = !isSignup;
+
+            const emailDiv = document.getElementById('emailDiv');
+            const emailInput = document.getElementById('emailInput');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnSignup = document.getElementById('btnSignup');
+            const title = document.getElementById('pageTitle');
+            const subtitle = document.getElementById('pageSubtitle');
+            const toggleText = document.querySelector('.toggle-text');
+
+            if (isSignup) {
+                // Vers Inscription
+                emailDiv.style.display = 'block';
+                emailInput.required = true;
+                btnLogin.style.display = 'none';
+                btnSignup.style.display = 'block';
+
+                title.innerText = "Créer un compte";
+                subtitle.innerText = "Remplissez le formulaire ci-dessous.";
+                toggleText.innerText = "J'ai déjà un compte";
+            } else {
+                // Vers Connexion
+                emailDiv.style.display = 'none';
+                emailInput.required = false;
+                btnLogin.style.display = 'block';
+                btnSignup.style.display = 'none';
+
+                title.innerText = "Bon retour";
+                subtitle.innerText = "Entrez vos identifiants pour continuer.";
+                toggleText.innerText = "Créer un compte maintenant";
+            }
+        }
+    </script>
+
+</body>
+</html>
